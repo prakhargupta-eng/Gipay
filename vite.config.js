@@ -1,11 +1,41 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import requireTransform from 'vite-plugin-require-transform';
 
 // https://vitejs.dev/config/
 import path from 'path';
 
-export default defineConfig({
+const RN_CONFIG_KEYS = [
+  'GOOGLE_MAPS_API_KEY',
+  'ZENDESK_URL',
+  'ZENDESK_APP_ID',
+  'ZENDESK_CLIENT_ID',
+  'GOOGLE_PACKAGE_NAME',
+  'APPLE_APP_ID',
+  'VITE_FIREBASE_API_KEY',
+  'VITE_FIREBASE_AUTH_DOMAIN',
+  'VITE_FIREBASE_PROJECT_ID',
+  'VITE_FIREBASE_STORAGE_BUCKET',
+  'VITE_FIREBASE_MESSAGING_SENDER_ID',
+  'VITE_FIREBASE_APP_ID',
+  'VITE_FIREBASE_MEASUREMENT_ID',
+  'VITE_FIREBASE_VAPID_KEY',
+  'DEV_API_URL',
+  'STAGING_API_URL',
+  'QA_API_URL',
+  'UAT_API_URL',
+  'PROD_API_URL',
+  'RSA_PUBLIC_KEY',
+  'maxValue',
+];
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const rnConfig = Object.fromEntries(
+    RN_CONFIG_KEYS.map((key) => [key, (env[key] ?? '').trim()])
+  );
+
+  return {
   plugins: [
     react(),
     requireTransform({
@@ -14,7 +44,8 @@ export default defineConfig({
   ],
   define: {
     global: 'window',
-    __DEV__: JSON.stringify(process.env.NODE_ENV !== 'production'),
+    __DEV__: JSON.stringify(mode !== 'production'),
+    __RN_CONFIG__: JSON.stringify(rnConfig),
   },
   optimizeDeps: {
     rolldownOptions: {
@@ -104,4 +135,5 @@ export default defineConfig({
     ],
     extensions: ['.web.tsx', '.tsx', '.web.ts', '.ts', '.web.jsx', '.jsx', '.web.js', '.js', '.mjs', '.json'],
   },
+  };
 });
